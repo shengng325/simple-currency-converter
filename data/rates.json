@@ -1,7 +1,7 @@
 {
   "base": "usd",
   "date": "2026-12-02",
-  "fetched_at": "2026-12-03T21:21:06.636Z",
+  "fetched_at": "2026-12-04T10:56:16.852Z",
   "source": "https://github.com/fawazahmed0/exchange-api",
   "rates": {
     "1inch": 18.33566806,
