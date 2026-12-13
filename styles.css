@@ -223,7 +223,7 @@ body {
   z-index: 70;
   display: flex;
   gap: 6px;
-  padding: 6px;
+  padding: 6px 6px 1px; /* 1px below: just the keys' shadow */
   background: #d1d5db;
   touch-action: none; /* a swipe on the row shouldn't scroll the page */
   user-select: none;
@@ -231,6 +231,17 @@ body {
 }
 .math-keys[hidden] {
   display: none;
+}
+/* carry the keyboard colour on downwards, so that if the browser reports the
+   keyboard's edge too high (seen on iOS) no page shows through underneath */
+.math-keys::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: 100vh;
+  background: inherit;
 }
 .math-key {
   flex: 1;

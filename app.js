@@ -365,13 +365,16 @@
     if (bar.hidden) return;
     const vv = window.visualViewport;
     const bottom = vv ? vv.offsetTop + vv.height : window.innerHeight;
-    bar.style.top = `${bottom - bar.offsetHeight}px`;
+    // round down the page, never up: a fraction of a pixel would show as a seam
+    bar.style.top = `${Math.ceil(bottom - bar.offsetHeight)}px`;
   }
 
   function showMathKeys() {
     if (!window.matchMedia("(pointer: coarse)").matches) return;
     els.mathKeys.hidden = false;
     placeMathKeys();
+    // the keyboard slides in after focus, and iOS can report its size late
+    [100, 300, 600].forEach((ms) => setTimeout(placeMathKeys, ms));
   }
 
   function hideMathKeys() {
@@ -393,6 +396,7 @@
       window.visualViewport.addEventListener("resize", placeMathKeys);
       window.visualViewport.addEventListener("scroll", placeMathKeys);
     }
+    window.addEventListener("scroll", placeMathKeys, { passive: true });
   }
 
   // ============================================================
