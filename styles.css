@@ -492,6 +492,11 @@ body {
   padding: 12px 10px;
   border-bottom: 1px solid var(--line-soft);
 }
+.rates-table td.num.rate {
+  font-weight: 500;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
 .rates-table tr:last-child td {
   border-bottom: none;
 }
@@ -571,11 +576,20 @@ tr:not(.is-from) .cur [data-code] {
   border: 6px solid transparent;
   border-top-color: var(--ink);
 }
-.amount.open .tip {
+.amount.open .tip,
+.rate-value.more:hover .tip,
+.rate-value.more:focus .tip,
+.rate-value.copied .tip {
   display: block;
 }
 .country {
   color: var(--ink-soft);
+}
+.rate-value {
+  cursor: default;
+}
+.rate-value.more {
+  cursor: help;
 }
 .muted {
   color: var(--ink-faint);
@@ -716,8 +730,18 @@ tr.dragging .grip {
 .add-search:focus {
   outline: none;
 }
-/* phones: no room for amounts beside the edit buttons */
+/* phones: no room for amounts beside the edit buttons, or for the country
+   beside the rate */
 @media (max-width: 560px) {
+  .output:not(.editing) #col-country,
+  .rates-table td.country {
+    display: none;
+  }
+  .rates-table th,
+  .rates-table td {
+    padding-left: 5px;
+    padding-right: 5px;
+  }
   .output.editing .rates-table .num {
     display: none;
   }

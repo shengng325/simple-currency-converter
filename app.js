@@ -23,6 +23,7 @@
     ratesBody: document.getElementById("rates-body"),
     output: document.getElementById("output"),
     colCountry: document.getElementById("col-country"),
+    colRate: document.getElementById("col-rate"),
     editActions: document.getElementById("edit-actions"),
     editReset: document.getElementById("edit-reset"),
     editDone: document.getElementById("edit-done"),
@@ -143,6 +144,47 @@
     }).format(value);
   }
 
+  // Rate cell: at most 3 decimals, with a more precise figure on hover or tap.
+  // Rates under 0.001 keep 2 significant digits so they don't show as 0.
+  function rateCell(value) {
+    if (value == null || !isFinite(value)) return '<span class="muted">—</span>';
+    const format = (opts) => new Intl.NumberFormat(undefined, opts).format(value);
+    const short = format(
+      value < 0.001 ? { maximumSignificantDigits: 2 } : { maximumFractionDigits: 3 },
+    );
+    const full = format(
+      value < 1 ? { maximumSignificantDigits: 6 } : { maximumFractionDigits: 6 },
+    );
+    // copied text is plain (dot decimal, no thousands separators) for pasting
+    const plain = new Intl.NumberFormat("en-US", {
+      useGrouping: false,
+      ...(value < 1 ? { maximumSignificantDigits: 6 } : { maximumFractionDigits: 6 }),
+    }).format(value);
+    const more = short === full ? "" : " more";
+    return (
+      `<span class="rate-value${more}" tabindex="0" data-copy="${plain}" data-full="${full}">` +
+      `${short}<span class="tip" role="tooltip">${full}</span></span>`
+    );
+  }
+
+  // Touch screens: tapping a rate copies it and confirms in its tooltip.
+  async function copyRate(el) {
+    const tip = el.querySelector(".tip");
+    try {
+      await navigator.clipboard.writeText(el.dataset.copy);
+      tip.textContent = "Copied " + el.dataset.copy;
+    } catch (e) {
+      tip.textContent = "Couldn’t copy";
+    }
+    el.classList.add("copied");
+    clearTimeout(el.copyTimer);
+    el.copyTimer = setTimeout(() => {
+      el.classList.remove("copied");
+      tip.textContent = el.dataset.full;
+      el.blur();
+    }, 1500);
+  }
+
   // ============================================================
   // Conversion
   // ============================================================
@@ -172,6 +214,9 @@
     const value = parsed.ok ? parsed.value : null;
     renderParsed(parsed);
 
+    const fromName = display(byCode.get(state.fromCode) || { code: state.fromCode });
+    els.colRate.title = `Value of 1 ${fromName} in each currency`;
+
     const last = priorityCodes.length - 1;
     const rows = priorityCodes.map((code, i) => {
       const meta = byCode.get(code) || { code, country: "", flag: "" };
@@ -189,6 +234,7 @@
             </div>
           </td>
           <td class="num">${amountCell(converted)}</td>
+          <td class="num rate">${rateCell(convert(1, code))}</td>
           ${state.editing ? editCell(code, last) : `<td class="country">${meta.country || ""}</td>`}
         </tr>`;
     }).join("");
@@ -813,6 +859,8 @@
         return;
       }
       if (e.target.closest(".grip")) return;
+      const rate = e.target.closest(".rate-value");
+      if (rate && window.matchMedia("(pointer: coarse)").matches) copyRate(rate);
       const pick = !state.editing && e.target.closest(".cur [data-code]");
       if (pick) {
         if (pick.dataset.code !== state.fromCode) applyCurrency(pick.dataset.code);
