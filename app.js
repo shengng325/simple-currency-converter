@@ -32,6 +32,7 @@
     addList: document.getElementById("add-list"),
     editOpen: document.getElementById("edit-open"),
     updated: document.getElementById("updated"),
+    mathKeys: document.getElementById("math-keys"),
   };
 
   // ---- state ----
@@ -351,6 +352,47 @@
     el.focus();
     el.setSelectionRange(pos, pos);
     onAmountInput();
+  }
+
+  // ============================================================
+  // Math row (touch screens): the number keyboard has no operators, so a row of
+  // them is pinned to the top edge of the keyboard while the amount has focus.
+  // ============================================================
+  // The visual viewport is the part of the page the keyboard doesn't cover, so
+  // its bottom edge is the keyboard's top edge.
+  function placeMathKeys() {
+    const bar = els.mathKeys;
+    if (bar.hidden) return;
+    const vv = window.visualViewport;
+    const bottom = vv ? vv.offsetTop + vv.height : window.innerHeight;
+    bar.style.top = `${bottom - bar.offsetHeight}px`;
+  }
+
+  function showMathKeys() {
+    if (!window.matchMedia("(pointer: coarse)").matches) return;
+    els.mathKeys.hidden = false;
+    placeMathKeys();
+  }
+
+  function hideMathKeys() {
+    els.mathKeys.hidden = true;
+  }
+
+  function wireMathKeys() {
+    els.amount.addEventListener("focus", showMathKeys);
+    els.amount.addEventListener("blur", hideMathKeys);
+    // don't take focus from the input, which would close the keyboard
+    els.mathKeys.addEventListener("mousedown", (e) => e.preventDefault());
+    els.mathKeys.addEventListener("click", (e) => {
+      const key = e.target.closest(".math-key");
+      if (!key) return;
+      rememberSel(); // the caret may have been dragged since the last event
+      insertUnit(key.dataset.insert);
+    });
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", placeMathKeys);
+      window.visualViewport.addEventListener("scroll", placeMathKeys);
+    }
   }
 
   // ============================================================
@@ -760,6 +802,7 @@
   // Events
   // ============================================================
   function wire() {
+    wireMathKeys();
     els.amount.addEventListener("input", onAmountInput);
     els.amountClear.addEventListener("click", clearAmount);
     // Remember only carets the user actually places (not browser focus-restore),

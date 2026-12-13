@@ -34,7 +34,7 @@
             <input
               id="amount"
               type="text"
-              inputmode="text"
+              inputmode="decimal"
               autocomplete="off"
               autocapitalize="off"
               autocorrect="off"
@@ -124,6 +124,16 @@
         <span class="dot">·</span>
         <button type="button" class="footer-link" id="edit-open">Edit currency list</button>
       </footer>
+    </div>
+
+    <!-- touch screens: math row that sits on top of the number keyboard -->
+    <div class="math-keys" id="math-keys" role="group" aria-label="Math operators" hidden>
+      <button type="button" class="math-key" data-insert="+" aria-label="Plus">+</button>
+      <button type="button" class="math-key" data-insert="-" aria-label="Minus">−</button>
+      <button type="button" class="math-key" data-insert="*" aria-label="Multiply">×</button>
+      <button type="button" class="math-key" data-insert="/" aria-label="Divide">÷</button>
+      <button type="button" class="math-key" data-insert="(" aria-label="Open bracket">(</button>
+      <button type="button" class="math-key" data-insert=")" aria-label="Close bracket">)</button>
     </div>
 
     <!-- order matters: libs before app -->
