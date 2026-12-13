@@ -173,7 +173,7 @@
     const tip = el.querySelector(".tip");
     try {
       await navigator.clipboard.writeText(el.dataset.copy);
-      tip.textContent = "Copied " + el.dataset.copy;
+      tip.textContent = "Copied";
     } catch (e) {
       tip.textContent = "Couldn’t copy";
     }
