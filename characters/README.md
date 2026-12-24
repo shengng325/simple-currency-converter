@@ -15,14 +15,19 @@ Character kit for the two mascots used in the app icons.
 ```python
 from kit import *
 
-page(draw("pug", expr="cheeky", turn=0.5, tilt=5, arms=WAVE), "pug-wave.svg")
-page(hug(), "hug.svg", box=(-350, -420, 700, 450), bg="#fff2d7")
+page(draw("pug", "worried", turn=0.5, paws=coin("$")), "pug.svg")
+page(hug(), "hug.svg", box=(-360, -400, 720, 430), bg="#fff2d7")
 ```
 
-- `expr`: neutral, smile, happy, worried, sleepy, surprised, cheeky, crying, grumpy
-- `turn`: -1 (left) to 1 (right). `look`: -1 (up) to 1 (down). `tilt`: head angle in degrees
-- `arms`: `DOWN`, `WAVE`, `CHEER`, `HOLD`, `SHY`, or your own `((x, y), (x, y))` paw positions
-- `feet`: stand, sit, run. `prop`: any SVG to hold, such as `at(coin("$"), 0, -50)`
-- Other views: `side()`, `back()`, `nap()`. Place anything with `at(drawing, x, y, scale)`
+- Expressions: neutral, smile, happy, worried, sleepy, surprised, yum, crying, shy
+- `turn`: -1 (left) to 1 (right). `look`: -1 (up) to 1 (down)
+- `paws`: `True`, `None`, or something to hold. Also `with_collar=True`, `with_tail=False`
+- Poses: `wave()`, `nibble()`, `hide()`, `nap()`, `side()`, `back()`. Together: `hug()`, `swap()`
+- Place anything with `at(drawing, x, y, scale)`
+
+## Style rules
+
+One-piece bean body, tiny dot eyes, flat pale colours, soft wobbly brown line.
+Never split the head from the body, enlarge the eyes or add shading.
 
 Change a colour in `PAL` and every drawing follows. The PNG sheets are exported from the SVGs in a browser.

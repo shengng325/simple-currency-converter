@@ -1,214 +1,151 @@
 """Pug & Husky character kit. Pure Python, no dependencies.
 
-    from kit import draw, page
-    page(draw("pug", expr="happy", arms=WAVE), "out.svg")
+    from kit import *
+    page(draw("pug", "smile", paws=coin("$")), "out.svg")
 
-Every drawing uses the same construction, so the dogs always stay on model.
-Local space: the ground is y=0, the centre is x=0, and up is negative.
-A dog is roughly 340 wide and 310 (pug) or 385 (husky) tall.
+The shapes are the ones in the app icons and the hug wallpaper: a one-piece bean
+body, tiny dot eyes, flat pale colours and a soft, slightly wobbly brown line.
+Do not split the head from the body, enlarge the eyes, or add shading.
+Drawings are centred on x=0 and stand on y=0. A dog is about 310 wide and 300 tall.
 """
 import itertools
 
-LINE = "#6b5044"   # all outlines
-INK = "#4a3730"    # eyes, nose, mouth
-BLUSH = "#f2a79b"
-PAL = {
-    "pug":   dict(coat="#f4e3c6", shade="#e6cfab", ear="#8f7567", mask="#b79f90", light="#fbf1de", inner="#a88c7d"),
-    "husky": dict(coat="#b4c1ca", shade="#9dacb7", ear="#b4c1ca", mask="#fffaf1", light="#fffaf1", inner="#f3bdb2",
-                  collar="#e8786d", tag="#f7d67c"),
-}
-_id = itertools.count()
+LINE, INK, BLUSH, WHITE, GOLD = "#86695a", "#5f4c42", "#f3b3a5", "#fffaf0", "#fae6a6"
+PAL = {"pug": dict(coat="#f1e1c5", ear="#ad9384", mask="#cbb3a3", paw="#f1e1c5"),
+       "husky": dict(coat="#b9c3c9", ear="#b9c3c9", mask=WHITE, paw=WHITE, collar="#ec8a80")}
+_n = itertools.count()
 
-# ---------- primitives ----------
-def path(d, fill="none", w=8, stroke=LINE, extra=""):
-    return f'<path d="{d}" fill="{fill}" stroke="{stroke}" stroke-width="{w}" {extra}/>'
-def blob(d, fill): return f'<path d="{d}" fill="{fill}" stroke="none"/>'
-def oval(x, y, rx, ry, fill, w=0, stroke=LINE):
-    s = f'stroke="{stroke}" stroke-width="{w}"' if w else 'stroke="none"'
-    return f'<ellipse cx="{x}" cy="{y}" rx="{rx}" ry="{ry}" fill="{fill}" {s}/>'
-def group(s, t): return f'<g transform="{t}">{s}</g>'
-def flip(s): return group(s, "scale(-1 1)")
-def both(s): return s + flip(s)
-def at(s, x=0, y=0, k=1, r=0): return group(s, f"translate({x} {y}) scale({k}) rotate({r})")
+# ---------- primitives (shapes use a 512 grid: centre x=256, feet at y=440) ----------
+def P(d, fill="none", w=10, stroke=LINE): return f'<path d="{d}" fill="{fill}" stroke="{stroke}" stroke-width="{w}"/>'
+def F(d, fill): return f'<path d="{d}" fill="{fill}" stroke="none"/>'
+def E(x, y, rx, ry, fill, w=10): return f'<ellipse cx="{x}" cy="{y}" rx="{rx}" ry="{ry}" fill="{fill}" ' + (f'stroke="{LINE}" stroke-width="{w}"/>' if w else 'stroke="none"/>')
+def G(s, t): return f'<g transform="{t}">{s}</g>'
+def mirror(s): return G(s, "translate(512 0) scale(-1 1)")
+def both(s): return s + mirror(s)
+def clip(d, s):
+    i = f"k{next(_n)}"; return f'<clipPath id="{i}"><path d="{d}"/></clipPath><g clip-path="url(#{i})">{s}</g>'
+def pen(s): return f'<g filter="url(#hand)">{G(s, "translate(-256 -440)")}</g>'
+def at(s, x=0, y=0, k=1, r=0): return G(s, f"translate({x} {y}) scale({k}) rotate({r})")
 
-def solid(d, base, shade, inside="", w=9):
-    """Shape with one soft shadow on the lower right, markings clipped inside, outline on top."""
-    i = f"c{next(_id)}"
-    return (f'<clipPath id="{i}"><path d="{d}"/></clipPath><g clip-path="url(#{i})">'
-            f'<path d="{d}" fill="{shade}" stroke="none"/><g transform="translate(-9 -11)">{blob(d, base)}</g>{inside}</g>'
-            + path(d, w=w))
+# ---------- shapes ----------
+BODY = "M256 138C338 138 384 192 396 276C410 372 398 432 256 432C114 432 102 372 116 276C128 192 174 138 256 138Z"
+SIDE = "M246 138C328 138 370 184 381 230C402 234 408 264 393 280C405 374 396 432 256 432C114 432 102 372 116 276C128 192 166 138 246 138Z"
+LOAF = "M256 176C366 176 432 236 438 312C444 380 400 392 256 392C112 392 68 380 74 312C80 236 146 176 256 176Z"
+EAR = {"pug": "M180 160C146 146 104 176 98 222C94 258 124 266 142 242C158 220 160 188 180 160Z",
+       "husky": "M150 206C140 170 142 142 154 120Q190 128 214 150Z"}
+MASK = "M256 214C240 186 176 184 158 222C142 262 164 304 256 304C348 304 370 262 354 222C336 184 272 186 256 214Z"
 
-# ---------- construction shapes ----------
-HEAD = {
- "pug": "M0 -300C78 -300 124 -262 134 -204C160 -178 160 -120 116 -102C82 -89 42 -86 0 -86C-42 -86 -82 -89 -116 -102C-160 -120 -160 -178 -134 -204C-124 -262 -78 -300 0 -300Z",
- "husky": "M0 -316C68 -316 112 -278 124 -226C128 -206 140 -188 162 -174Q150 -166 146 -160Q152 -150 156 -140Q142 -138 132 -134C108 -102 58 -88 0 -88C-58 -88 -108 -102 -132 -134Q-142 -138 -156 -140Q-152 -150 -146 -160Q-150 -166 -162 -174C-140 -188 -128 -206 -124 -226C-112 -278 -68 -316 0 -316Z",
-}
-BODY = "M0 -128C58 -128 88 -92 98 -50C106 -12 76 0 0 0C-76 0 -106 -12 -98 -50C-88 -92 -58 -128 0 -128Z"
-SIDE_BODY = "M-14 -128C44 -128 74 -94 78 -50C80 -10 58 0 -6 0C-74 0 -102 -14 -98 -56C-92 -100 -62 -128 -14 -128Z"
-SIDE_HEAD = {
- "pug": "M-10 -300C62 -300 108 -268 118 -216C144 -210 154 -184 148 -152C138 -112 94 -88 24 -86C-66 -84 -128 -116 -132 -188C-134 -254 -84 -300 -10 -300Z",
- "husky": "M-14 -316C54 -316 98 -284 108 -230C132 -224 152 -210 153 -190C153 -168 136 -152 116 -142C90 -102 40 -88 -14 -88C-50 -88 -84 -98 -106 -120Q-124 -118 -138 -124Q-128 -136 -128 -146Q-142 -154 -150 -166Q-132 -176 -130 -200C-128 -272 -84 -316 -14 -316Z",
-}
-def ear(c):
-    p = PAL[c]
-    if c == "pug":  # folded button ear
-        return path("M-70 -290C-104 -310 -146 -290 -164 -246C-176 -212 -164 -182 -144 -186C-112 -196 -84 -236 -70 -290Z", p["ear"], 9)
-    return (path("M-122 -232C-134 -290 -130 -340 -112 -372Q-104 -384 -92 -376C-66 -360 -46 -334 -34 -302Z", p["ear"], 9)
-            + blob("M-108 -268C-114 -304 -112 -330 -102 -350C-84 -336 -70 -318 -62 -300Z", p["inner"]))
-def tail(c):  # sits on the viewer's right, behind the body
-    p = PAL[c]
+def ear(c): return P(EAR[c], PAL[c]["ear"])
+def tail(c):
     if c == "pug":
-        d = "M84 -42C122 -30 146 -56 136 -84C126 -108 94 -100 98 -78C102 -64 118 -66 118 -76"
-        return path(d, w=32) + path(d, w=15, stroke=p["coat"])
-    d = "M70 -14C128 -2 176 -38 172 -98C170 -126 148 -132 136 -112C122 -84 104 -74 78 -70Z"
-    return solid(d, p["coat"], p["shade"], blob("M180 -86Q166 -100 154 -92Q142 -102 126 -96L130 -150H190Z", p["light"]))
-def foot(x, y=-6, c="pug", rx=31, ry=16):
-    return oval(x, y, rx, ry, PAL[c]["light" if c == "husky" else "coat"], 8)
+        d = "M112 388C70 396 52 356 78 340C102 328 112 362 88 364"
+        return P(d, w=28) + P(d, w=11, stroke=PAL[c]["coat"])
+    return (P("M380 410C440 418 486 388 482 330C480 306 462 300 450 316C436 342 416 348 390 350Z", PAL[c]["coat"])
+            + P("M482 330C480 306 462 300 450 316Q444 328 436 335Q462 350 482 338Z", WHITE, 7))
+def feet(c): return both(E(196, 430, 30, 15, PAL[c]["coat"]))
+def paw(c, x, y): return E(x, y, 18, 14.5, PAL[c]["paw"], 9)
 
-def arm(c, side, hand, bend=0, front=False):
-    """Stubby arm from the shoulder to `hand`. bend bows it outwards."""
-    p, sx, sy = PAL[c], (76 if front else 70) * side, -64 if front else -84
-    rx, ry = (sx + 3 * side, sy + 14) if front else (sx - 3 * side, sy - 14)  # root hides on the coat or under the chin
-    hx, hy = hand
-    mx, my = (sx + hx) / 2 + bend * side, (sy + hy) / 2
-    d = f"M{sx} {sy}Q{mx} {my} {hx} {hy}"
-    root = f"M{rx} {ry}L{sx} {sy}Q{mx} {my} {hx} {hy}"
-    s = path(d, w=45) + path(root, w=28, stroke=p["coat"])
-    if c == "husky":  # white mitten
-        dx, dy = hx - mx, hy - my; n = (dx * dx + dy * dy) ** .5 or 1
-        s += path(f"M{hx - dx / n * 7:.1f} {hy - dy / n * 7:.1f}L{hx} {hy}", w=28, stroke=p["light"])
-    return s
-# arm presets: ((left hand), (right hand)) as seen by the viewer
-DOWN = ((-96, -40), (96, -40)); WAVE = ((-96, -40), (172, -128)); CHEER = ((-166, -150), (166, -150))
-HOLD = ((-46, -48), (46, -48)); SHY = ((-26, -86), (26, -86))
-
-# ---------- expressions ----------
-def face(c, expr="neutral", sep=None):
-    pug = c == "pug"
-    X, Y = (60, -192) if pug else (54, -198)
-    ny = Y + 13; my = ny + 21
-    dot = lambda r=10.5: both(oval(X, Y, r, r * 1.08, INK))
-    ln = lambda d, w=6.5: path(d, w=w, stroke=INK)
-    smile = ln(f"M-15 {my-3}Q-8 {my+8} 0 {my-3}Q8 {my+8} 15 {my-3}")
-    frown = ln(f"M-12 {my+5}Q0 {my-6} 12 {my+5}")
-    opened = path(f"M-19 {my-3}Q0 {my+3} 19 {my-3}Q18 {my+25} 0 {my+25}Q-18 {my+25} -19 {my-3}Z", "#a8554d", 6, INK) + oval(0, my + 17, 9, 5, "#f0958c")
-    closed_up = both(ln(f"M{X-15} {Y+6}Q{X} {Y-13} {X+15} {Y+6}"))
-    closed_dn = both(ln(f"M{X-15} {Y-2}Q{X} {Y+11} {X+15} {Y-2}"))
-    sad_brow = both(ln(f"M{X-14} {Y-31}Q{X} {Y-29} {X+13} {Y-20}", 6))
-    mad_brow = both(ln(f"M{X-16} {Y-20}L{X+12} {Y-29}", 6))
-    drop = lambda x, y, k=1: at(path("M0 -14C9 -2 10 3 10 7A10 10 0 0 1 -10 7C-10 3 -9 -2 0 -14Z", "#a9d3e2", 5), x, y, k)
-    extra = ""
-    if expr == "neutral": e, m = dot(), frown if pug else smile
-    elif expr == "smile": e, m = dot(), smile
-    elif expr == "happy": e, m = closed_up, opened
-    elif expr == "worried": e, m = dot(9.5) + sad_brow, ln(f"M-15 {my+3}Q-9 {my-6} -3 {my+2}Q3 {my+9} 8 {my+1}Q11 {my-3} 15 {my+1}"); extra = drop(*((158, -286) if pug else (150, -246)), 1.2)
-    elif expr == "sleepy": e, m = closed_dn, oval(0, my + 6, 6, 5, "#a8554d", 5, INK)
-    elif expr == "surprised": e, m = dot(13), oval(0, my + 9, 9, 11, "#a8554d", 6, INK)
-    elif expr == "cheeky":
-        e = oval(-X, Y, 10.5, 11.3, INK) + ln(f"M{X-15} {Y+5}Q{X} {Y-12} {X+15} {Y+5}")
-        m = path(f"M-1 {my+1}V{my+13}Q1 {my+24} 11 {my+23}Q21 {my+21} 19 {my+9}L17 {my-3}Z", "#f0958c", 6, INK) + ln(f"M-20 {my-6}Q-10 {my+9} 0 {my-2}Q10 {my+9} 22 {my-8}")
-    elif expr == "crying": e, m = closed_dn + sad_brow, ln(f"M-13 {my+8}Q0 {my-7} 13 {my+8}"); extra = both(drop(X + 14, Y + 32, 1.15))
-    elif expr == "grumpy": e, m = dot() + mad_brow, ln(f"M-12 {my+3}H12")
+# ---------- faces: keep every mark tiny ----------
+EXPRESSIONS = ["neutral", "smile", "happy", "worried", "sleepy", "surprised", "yum", "crying", "shy"]
+def face(c, expr="neutral"):
+    pug = c == "pug"; X, Y = (56, 240) if pug else (50, 244)
+    L = lambda d, w=7: P(d, w=w, stroke=INK)
+    dots = lambda r=11, dy=0: both(E(256 - X, Y + dy, r, r, INK, 0))
+    smile = L("M242 272Q249 282 256 272Q263 282 270 272"); frown = L("M243 281Q256 270 269 281")
+    lid = both(L(f"M{256-X-12} {Y-1}Q{256-X} {Y+9} {256-X+12} {Y-1}"))
+    brow = both(L(f"M{256-X-11} {Y-23}Q{256-X} {Y-31} {256-X+10} {Y-31}", 5))
+    drop = lambda x, y, k: G(P("M0 -13C8 -2 9 2 9 6A9 9 0 0 1 -9 6C-9 2 -8 -2 0 -13Z", "#bcdce4", 5), f"translate({x} {y}) scale({k})")
+    e, m, extra, b = dots(), smile, "", 17
+    if expr == "neutral": m = frown if pug else smile
+    elif expr == "smile": pass
+    elif expr == "happy": e = both(L(f"M{256-X-12} {Y+4}Q{256-X} {Y-9} {256-X+12} {Y+4}"))
+    elif expr == "worried": e, m, extra = dots(10) + brow, frown, drop(408, 134, 1.5)
+    elif expr == "sleepy": e, m = lid, L("M251 276H261")
+    elif expr == "surprised": m = E(256, 279, 6, 7, INK, 0)
+    elif expr == "yum": m = P("M256 274V281Q257 289 264 288Q271 287 270 274Z", "#f0a099", 5, INK) + smile
+    elif expr == "crying": e, m, extra = lid + brow, frown, both(drop(256 - X - 4, Y + 24, 1))
+    elif expr == "shy": e, m, b = dots(10, 3), L("M249 277Q256 281 263 277"), 24
     else: raise ValueError(f"unknown expression: {expr}")
-    nose = path(f"M-13 {ny-4}Q-12 {ny-10} 0 {ny-10}Q12 {ny-10} 13 {ny-4}Q11 {ny+7} 0 {ny+9}Q-11 {ny+7} -13 {ny-4}Z", INK, 2, INK)
-    ch = both(oval(X + 34, Y + 31, 17, 10, BLUSH))
-    return ch + e + nose + m + extra
-EXPRESSIONS = ["neutral", "smile", "happy", "worried", "sleepy", "surprised", "cheeky", "crying", "grumpy"]
+    return both(E(180 if pug else 182, 271, b, b * .6, BLUSH, 0)) + e + E(256, 253, 13, 9, INK, 0) + m + extra
+def marks(c):
+    if c == "pug": return E(256, 264, 50, 38, PAL[c]["mask"], 0) + P("M236 204Q256 216 276 204", w=8, stroke=PAL[c]["mask"])
+    return F(MASK, WHITE)
+def collar(): return P("M119 308Q256 350 393 308", w=13, stroke=PAL["husky"]["collar"])
 
-def markings(c):
-    p = PAL[c]
-    if c == "pug":
-        return (blob("M0 -214C36 -214 60 -192 60 -162C60 -126 34 -110 0 -110C-34 -110 -60 -126 -60 -162C-60 -192 -36 -214 0 -214Z", p["mask"])
-                + path("M-20 -248Q0 -236 20 -248M-13 -230Q0 -222 13 -230", w=6, stroke=p["mask"]))
-    return blob("M0 -246C-12 -284 -72 -290 -96 -250C-118 -212 -176 -190 -170 -140C-150 -84 -60 -70 0 -70C60 -70 150 -84 170 -140C176 -190 118 -212 96 -250C72 -290 12 -284 0 -246Z", p["mask"])
-
-# ---------- assembly ----------
-def head(c, expr="neutral", turn=0, look=0):
-    """turn: -1 (viewer's left) to 1 (right). look: -1 (up) to 1 (down)."""
-    p = PAL[c]; dx, dy = turn * 34, look * 14
-    move = lambda s: group(s, f"translate({dx} {dy})")
-    L = at(ear(c), -turn * 9 if turn < 0 else turn * 5, 0); R = at(flip(ear(c)), -turn * 9 if turn > 0 else turn * 5, 0)
-    core = solid(HEAD[c], p["coat"], p["shade"], move(markings(c)))
-    return (core + L + R if c == "pug" else L + R + core) + move(face(c, expr))
-
-def torso(c, feet="stand"):
-    p = PAL[c]
-    belly = blob("M0 -112C44 -112 62 -76 62 -44C62 -10 36 6 0 6C-36 6 -62 -10 -62 -44C-62 -76 -44 -112 0 -112Z", p["light"])
-    s = solid(BODY, p["coat"], p["shade"], belly)
-    if feet == "stand": s = s + both(foot(46, -4, c))
-    elif feet == "run": s = foot(-74, -8, c) + foot(66, -20, c) + s
-    if feet == "sit":  # soles towards us
-        sole = oval(74, -14, 27, 29, p["light"], 8) + oval(74, -8, 11, 9, BLUSH) + "".join(oval(74 + a, b, 4.5, 5, BLUSH) for a, b in ((-12, -24), (0, -29), (12, -24)))
-        s += both(sole)
-    if c == "husky":
-        s += path("M-72 -92Q0 -62 72 -92", w=25) + path("M-72 -92Q0 -62 72 -92", w=12, stroke=p["collar"]) + oval(0, -61, 12, 12, p["tag"], 6)
-    return s
-
-def draw(c, expr="neutral", turn=0, look=0, tilt=0, arms=DOWN, feet="stand", bend=(8, 8), hands="behind", prop="", tail_side=1):
-    """One dog. hands: "behind" or "front" of the head. prop: SVG held between body and paws."""
-    front = hands == "front"
-    a = "" if arms is None else arm(c, -1, arms[0], bend[0], front) + arm(c, 1, arms[1], bend[1], front)
-    h = group(head(c, expr, turn, look), f"rotate({tilt} 0 -96)")
-    t = tail(c) if tail_side == 1 else flip(tail(c))
-    return t + torso(c, feet) + (h + prop + a if front else prop + a + h)
-
-def side(c, expr="neutral"):
-    """Profile, facing right. Wrap in flip() to face left."""
-    p, pug = PAL[c], c == "pug"
-    if pug:
-        inside = oval(134, -160, 52, 50, p["mask"]) + path("M62 -252Q75 -240 88 -248M70 -234Q80 -226 90 -232", w=6, stroke=p["mask"])
-        f = oval(76, -196, 10.5, 11.3, INK) + oval(140, -190, 10, 9, INK) + path("M140 -180Q138 -166 122 -160Q112 -160 108 -152", w=6.5, stroke=INK) + oval(62, -160, 17, 10, BLUSH)
-        e = path("M-2 -286C-46 -296 -84 -256 -80 -210C-76 -182 -50 -182 -34 -204C-12 -232 0 -256 -2 -286Z", p["ear"], 9)
-        h = solid(SIDE_HEAD[c], p["coat"], p["shade"], inside) + e
-    else:
-        inside = blob("M72 -266C36 -262 22 -222 34 -190C10 -160 -30 -140 -80 -120L-60 -60H190V-222C150 -226 112 -238 98 -254Q86 -266 72 -266Z", p["mask"])
-        f = oval(72, -202, 10.5, 11.3, INK) + oval(146, -199, 12, 10, INK) + path("M138 -172Q122 -156 100 -167", w=6.5, stroke=INK) + oval(62, -168, 17, 10, BLUSH)
-        one = path("M-74 -290C-84 -330 -78 -358 -62 -378Q-54 -386 -44 -378C-18 -358 6 -332 14 -300Z", p["ear"], 9)
-        h = at(one, 52, 4, .94) + one + blob("M-56 -306C-62 -328 -60 -344 -52 -356C-36 -342 -22 -326 -14 -310Z", p["inner"]) + solid(SIDE_HEAD[c], p["coat"], p["shade"], inside)
-    b = foot(40, -4, c) + solid(SIDE_BODY, p["coat"], p["shade"], oval(70, -40, 44, 60, p["light"])) + foot(-34, -4, c)
-    t = at(flip(tail(c)), 0, 0)
-    col = "" if pug else path("M-62 -100Q10 -62 66 -92", w=25) + path("M-62 -100Q10 -62 66 -92", w=12, stroke=p["collar"]) + oval(52, -66, 11, 12, p["tag"], 6)
-    a = path("M8 -72Q16 -52 30 -42", w=45) + path("M-4 -78L8 -72Q16 -52 30 -42", w=28, stroke=p["coat"]) + ("" if pug else path("M25 -46L30 -42", w=28, stroke=p["light"]))
-    return t + b + col + a + h + f
-
-def back(c):
-    p = PAL[c]
-    hd = solid(HEAD[c], p["coat"], p["shade"])
-    e = both(ear(c)) if c == "pug" else both(ear(c).split("/>")[0] + "/>")
-    t = at(tail(c), -112, 10, .95) if c == "pug" else solid("M-16 -16C-64 -50 -56 -118 4 -150C52 -116 58 -50 18 -16Z", p["coat"], p["shade"], blob("M-70 -96Q-44 -112 -28 -98Q-8 -114 8 -98Q28 -112 70 -96V-170H-70Z", p["light"]))
-    b = both(foot(46, -4, c)) + arm(c, -1, DOWN[0], 8) + arm(c, 1, DOWN[1], 8) + solid(BODY, p["coat"], p["shade"])
-    if c == "husky": b += path("M-72 -92Q0 -62 72 -92", w=25) + path("M-72 -92Q0 -62 72 -92", w=12, stroke=p["collar"])
-    return b + (hd + e if c == "pug" else e + hd) + t
-
-def nap(c, expr="sleepy"):
-    """Lying flat, chin on the floor."""
-    p = PAL[c]
-    b = "M-60 -112C40 -150 190 -140 206 -56C212 -10 190 0 120 0H-60Z"
-    t = at(tail(c), 92, -4, .9)
-    return t + solid(b, p["coat"], p["shade"]) + foot(150, -6, c, 34, 15) + at(head(c, expr), -40, 86) + oval(-104, -4, 27, 15, p["light" if c == "husky" else "coat"], 8) + oval(24, -4, 27, 15, p["light" if c == "husky" else "coat"], 8)
-
-# ---------- props ----------
-def coin(sym="$", r=40):
+# ---------- whole dogs ----------
+def bean(c, expr="neutral", turn=0, look=0, with_tail=True, with_collar=False, body=BODY, drop=0, with_feet=True):
+    """Unfinished drawing on the 512 grid. turn/look: -1 to 1."""
+    es = G(both(ear(c)), f"translate({-turn*5} {drop})")
+    f = G(marks(c), f"translate({turn*30} {look*12 + drop*.85})"); g = G(face(c, expr), f"translate({turn*30} {look*12 + drop*.85})")
+    s = (tail(c) if with_tail else "") + (feet(c) if with_feet else "") + (es if c == "husky" else "") + P(body, PAL[c]["coat"])
+    return s + clip(body, f) + P(body) + (collar() if with_collar else "") + (es if c == "pug" else "") + g
+def draw(c, expr="neutral", turn=0, look=0, paws=True, **kw):
+    """paws: True (resting), None, or something to hold such as coin("$")."""
+    s = bean(c, expr, turn, look, **kw)
+    if paws is True: s += paw(c, 206, 352) + paw(c, 306, 352)
+    elif paws: s += G(paws, "translate(256 366)") + paw(c, 196, 368) + paw(c, 316, 368)
+    return pen(s)
+def coin(sym="$", r=58):
     g = {"$": "M19 -17C13 -30 -18 -30 -18 -15C-18 2 20 -4 20 15C20 31 -13 32 -20 18M0 -38V38", "¥": "M-22 -32L0 -5L22 -32M0 -5V34M-20 1H20M-20 17H20"}[sym]
-    return group(oval(0, 0, 56, 56, "#f7d67c", 11) + path(g, w=10), f"scale({r/56})")
+    return G(E(0, 0, 56, 56, GOLD) + P(g), f"scale({r/56})")
+def side(c):
+    """Profile, facing right."""
+    p = PAL[c]; pug = c == "pug"
+    s = mirror(tail(c)) if not pug else tail(c)
+    s += E(206, 430, 30, 15, p["coat"]) + E(318, 430, 30, 15, p["coat"])
+    if not pug: e = P("M196 168C190 130 196 104 212 80Q250 100 268 150Z", p["ear"]); s += G(e, "translate(56 8)") + e
+    s += P(SIDE, p["coat"])
+    s += clip(SIDE, E(376, 262, 44, 38, p["mask"], 0) + P("M322 200Q336 210 350 202", w=8, stroke=p["mask"]) if pug else F("M330 192C290 196 278 234 290 268C304 300 350 306 420 300V200Q360 214 330 192Z", WHITE))
+    s += P(SIDE)
+    if pug: s += G(P(EAR[c], p["ear"]), "translate(84 6)")
+    mouth = "M372 282Q380 272 391 277" if pug else "M366 272Q374 284 388 276"
+    return pen(s + E(328, 242, 11, 11, INK, 0) + E(308, 272, 17, 10, BLUSH, 0) + E(395, 250, 11, 9, INK, 0) + P(mouth, w=7, stroke=INK) + paw(c, 306, 352))
+def back(c):
+    p = PAL[c]; es = both(ear(c))
+    t = G(tail(c), "translate(166 -28)") if c == "pug" else (P("M240 414C188 392 192 322 256 290C320 322 324 392 272 414Z", p["coat"]) + P("M212 330Q226 304 256 290Q286 304 300 330Q286 342 274 332Q256 346 238 332Q226 342 212 330Z", WHITE, 7))
+    return pen(feet(c) + (es if c == "husky" else "") + P(BODY, p["coat"]) + (es if c == "pug" else "") + t)
+
+# ---------- poses ----------
+def wave(c):
+    p = PAL[c]; d = "M376 300Q412 284 424 256"
+    a = P(d, w=46) + P("M352 312L" + d[1:], w=26, stroke=p["coat"]) + (P("M420 266L424 256", w=26, stroke=WHITE) if c == "husky" else "")
+    return pen(bean(c, "smile", with_tail=c == "pug") + a + paw(c, 206, 352))
+def nap(c):
+    s = G(tail(c), "translate(-8 -44)" if c == "pug" else "translate(12 -44)") + bean(c, "sleepy", with_tail=False, body=LOAF, drop=36, with_feet=False)
+    return pen(G(s + both(E(214, 390, 24, 13, PAL[c]["paw"])), "translate(0 40)"))
+def nibble(c):
+    b = "M55 -10A56 56 0 1 1 10 -55A17 17 0 0 0 25 -31A17 17 0 0 0 55 -10Z"
+    g = P(b, GOLD) + P("M19 -17C13 -30 -18 -30 -18 -15C-18 2 20 -4 20 15C20 31 -13 32 -20 18M0 -34V38")
+    return pen(bean(c, "yum") + G(g, "translate(256 366)") + "".join(E(x, y, 4, 4, GOLD, 4) for x, y in ((314, 324), (330, 340), (322, 306))) + paw(c, 200, 370) + paw(c, 312, 374))
+def hide(c):
+    """Under a spotty cloth, convinced nobody can see."""
+    cloth = "M256 112C344 112 392 176 404 268Q414 360 436 420Q404 440 376 422Q346 444 316 424Q286 444 256 424Q226 444 196 424Q166 444 136 422Q108 440 76 420Q98 360 108 268C120 176 168 112 256 112Z"
+    hole = "M256 184C330 184 362 226 362 274C362 328 318 350 256 350C194 350 150 328 150 274C150 226 182 184 256 184Z"
+    blue = "#c9dbdc"; s = both(E(210, 430, 26, 13, PAL[c]["coat"]))
+    if c == "husky": s += both(G(P(EAR[c], blue), "translate(-2 -14)"))
+    s += P(cloth, blue) + "".join(E(x, y, 8, 8, WHITE, 0) for x, y in ((184, 164), (256, 146), (328, 164), (130, 262), (382, 262), (122, 340), (390, 340), (180, 388), (256, 398), (332, 388)))
+    inner = G(marks(c), "translate(0 14)") + (both(G(ear(c), "translate(14 22)")) if c == "pug" else "")
+    return pen(s + F(hole, PAL[c]["coat"]) + clip(hole, inner) + P(hole) + G(face(c, "shy"), "translate(0 14)"))
+
+# ---------- together ----------
+def _arm(d, c, root): return P(d, w=44) + P(root + d.replace("M", "L", 1), w=26, stroke=c)
+def hug():
+    """The wallpaper drawing."""
+    pug = bean("pug", "neutral").replace(face("pug", "neutral"), G(face("pug", "smile"), "translate(-30 0)")).replace(marks("pug"), G(marks("pug"), "translate(-30 0)"))
+    s = G(pug, "translate(-112 0) rotate(4 256 430)") + G(bean("husky", with_collar=True), "translate(112 0) rotate(-4 256 430)")
+    s += _arm("M268 366Q226 352 190 362", PAL["husky"]["coat"], "M312 372") + F("M212 349Q205 361 212 372Q190 378 178 368Q174 356 186 349Q200 346 212 349Z", WHITE)
+    return pen(s + _arm("M236 412Q286 400 322 408", PAL["pug"]["coat"], "M190 414"))
+def swap():
+    """The app icon drawing."""
+    a = P("M-60 -402Q-2 -436 56 -406M34 -432L58 -405L24 -392M60 -366Q2 -334 -56 -362M-34 -336L-58 -363L-24 -376", w=12)
+    return at(draw("husky", paws=coin("¥"), with_tail=False), 140) + at(draw("pug", paws=coin("$"), with_tail=False), -140) + f'<g filter="url(#hand)">{a}</g>'
 
 # ---------- output ----------
-def svg(content, box=(-240, -420, 480, 450), bg=None, size=None):
+HAND = '<defs><filter id="hand" filterUnits="userSpaceOnUse" x="-460" y="-520" width="920" height="620"><feTurbulence type="fractalNoise" baseFrequency=".018" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="8" xChannelSelector="R" yChannelSelector="G"/></filter></defs>'
+def svg(content, box=(-230, -400, 460, 430), bg=None, size=None):
     x, y, w, h = box; W, H = size or (w, h)
     r = f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{bg}"/>' if bg else ""
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{x} {y} {w} {h}" width="{W}" height="{H}">{r}'
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{x} {y} {w} {h}" width="{W}" height="{H}">{HAND}{r}'
             f'<g stroke-linecap="round" stroke-linejoin="round">{content}</g></svg>')
 def page(content, file, **kw):
     with open(file, "w", encoding="utf-8") as f: f.write(svg(content, **kw))
-
-def reach(c, start, hand):
-    """A free arm for hugs and hand-holding. Start it on the coat, near the edge of the body."""
-    (x, y), (hx, hy) = start, hand; d = 1 if hx > x else -1
-    p = PAL[c]; q = f"Q{(x + hx) / 2} {(y + hy) / 2 + 9} {hx} {hy}"
-    s = path(f"M{x} {y}{q}", w=45) + path(f"M{x - 12 * d} {y}L{x} {y}{q}", w=28, stroke=p["coat"])
-    return s + (path(f"M{hx - 7 * d} {hy}L{hx} {hy}", w=28, stroke=p["light"]) if c == "husky" else "")
-def hug():
-    """Pug on the left, husky on the right, cheek to cheek."""
-    a = at(draw("pug", "happy", turn=-.1, tilt=5, arms=None, tail_side=-1), -128, 0)
-    b = at(draw("husky", "smile", turn=-.3, tilt=-5, arms=None), 128, 0)
-    return a + b + reach("husky", (42, -68), (-66, -76)) + reach("pug", (-42, -40), (62, -32))
