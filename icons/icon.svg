@@ -1,44 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <defs>
-    <!-- slight wobble so the lines feel pencilled -->
-    <filter id="hand" x="-5%" y="-5%" width="110%" height="110%">
-      <feTurbulence type="fractalNoise" baseFrequency=".018" numOctaves="2" seed="7"/>
-      <feDisplacementMap in="SourceGraphic" scale="11" xChannelSelector="R" yChannelSelector="G"/>
-    </filter>
-  </defs>
-  <!-- square on purpose: iOS rounds the corners itself -->
-  <rect width="512" height="512" fill="#d3e0cb"/>
-  <g filter="url(#hand)" stroke="#7d6152" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M-20 432H532V540H-20Z" fill="#bccfb3" stroke="none"/>
-
-    <!-- tail, feet, body -->
-    <path d="M412 392Q462 392 466 346Q440 338 408 356Z" fill="#fdf6e8"/>
-    <path d="M118 448q2 26 36 26q32 0 34-26M324 448q2 26 34 26q34 0 36-26" fill="#fdf6e8"/>
-    <path d="M256 66C352 66 402 122 412 208C420 286 438 340 426 398C416 446 366 458 256 458C146 458 96 446 86 398C74 340 92 286 100 208C110 122 160 66 256 66Z" fill="#fdf6e8"/>
-
-    <!-- floppy ears -->
-    <path d="M160 88C108 84 58 132 50 200C44 252 78 270 102 242C124 214 128 150 160 88Z" fill="#d9b08c"/>
-    <path d="M352 88C404 84 454 132 462 200C468 252 434 270 410 242C388 214 384 150 352 88Z" fill="#d9b08c"/>
-
-    <!-- face -->
-    <g stroke="none">
-      <ellipse cx="152" cy="232" rx="21" ry="12" fill="#f3b3a5"/><ellipse cx="360" cy="232" rx="21" ry="12" fill="#f3b3a5"/>
-      <circle cx="188" cy="194" r="13" fill="#54403a"/><circle cx="324" cy="194" r="13" fill="#54403a"/>
-      <ellipse cx="256" cy="203" rx="20" ry="14" fill="#54403a"/>
-    </g>
-    <path d="M226 230Q242 246 256 230Q270 246 286 230" fill="none" stroke="#54403a" stroke-width="8"/>
-
-    <!-- bubble tea -->
-    <path d="M246 244H266V300H246Z" fill="#f0a99c" stroke-width="8"/>
-    <path d="M162 304H350L334 440Q332 454 316 454H196Q180 454 178 440Z" fill="#e6c39f"/>
-    <path d="M152 286H360V310H152Z" fill="#fffaf0"/>
-
-    <!-- coin pearls -->
-    <g fill="#fbe08f" stroke-width="8"><circle cx="216" cy="388" r="39"/><circle cx="296" cy="388" r="39"/></g>
-    <path d="M229 376C225 367 203 367 203 378C203 390 230 386 230 399C230 410 206 411 201 401M216 361V415" fill="none" stroke-width="8"/>
-    <path d="M281 365L296 384L311 365M296 384V412M282 389H310M282 400H310" fill="none" stroke-width="8"/>
-
-    <!-- paws -->
-    <ellipse cx="158" cy="364" rx="28" ry="21" fill="#fdf6e8"/><ellipse cx="354" cy="364" rx="28" ry="21" fill="#fdf6e8"/>
-  </g>
+<!-- slight wobble so the lines feel pencilled -->
+<defs><filter id="hand" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".018" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="10" xChannelSelector="R" yChannelSelector="G"/></filter></defs>
+<!-- square on purpose: iOS rounds the corners itself -->
+<rect width="512" height="512" fill="#f8efdc"/>
+<g filter="url(#hand)" stroke="#86695a" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+<path d="M-20 424H532V540H-20Z" fill="#ead9bd" stroke="none"/>
+<!-- swap arrows -->
+<g fill="none" stroke-width="12"><path d="M196 88Q254 54 312 84M290 58L314 85L280 98"/><path d="M316 124Q258 156 200 128M222 154L198 127L232 114"/></g>
+<g transform="translate(260 448) scale(.93) translate(-256 -448)">
+<!-- husky -->
+<g transform="translate(162 86) scale(.82)" stroke-width="11"><ellipse cx="196" cy="430" rx="30" ry="15" fill="#b9c3c9" /><g transform="translate(512 0) scale(-1 1)"><ellipse cx="196" cy="430" rx="30" ry="15" fill="#b9c3c9" /></g><path d="M150 206C140 170 142 142 154 120Q190 128 214 150Z" fill="#b9c3c9" /><g transform="translate(512 0) scale(-1 1)"><path d="M150 206C140 170 142 142 154 120Q190 128 214 150Z" fill="#b9c3c9" /></g><path d="M256 138C338 138 384 192 396 276C410 372 398 432 256 432C114 432 102 372 116 276C128 192 174 138 256 138Z" fill="#b9c3c9" /><path d="M256 214C240 186 176 184 158 222C142 262 164 304 256 304C348 304 370 262 354 222C336 184 272 186 256 214Z" fill="#fffaf0" stroke="none"/><ellipse cx="182" cy="272" rx="17" ry="10" fill="#f3b3a5" stroke="none"/><g transform="translate(512 0) scale(-1 1)"><ellipse cx="182" cy="272" rx="17" ry="10" fill="#f3b3a5" stroke="none"/></g><circle cx="206" cy="244" r="11" fill="#5f4c42" stroke="none"/><g transform="translate(512 0) scale(-1 1)"><circle cx="206" cy="244" r="11" fill="#5f4c42" stroke="none"/></g><ellipse cx="256" cy="253" rx="13" ry="9" fill="#5f4c42" stroke="none"/><path d="M242 270Q249 280 256 270Q263 280 270 270" fill="none" stroke="#5f4c42" stroke-width="7"/></g>
+<!-- pug -->
+<g transform="translate(-70 86) scale(.82)" stroke-width="11"><ellipse cx="196" cy="430" rx="30" ry="15" fill="#f1e1c5" /><g transform="translate(512 0) scale(-1 1)"><ellipse cx="196" cy="430" rx="30" ry="15" fill="#f1e1c5" /></g><path d="M256 138C338 138 384 192 396 276C410 372 398 432 256 432C114 432 102 372 116 276C128 192 174 138 256 138Z" fill="#f1e1c5" /><path d="M180 160C146 146 104 176 98 222C94 258 124 266 142 242C158 220 160 188 180 160Z" fill="#ad9384" /><g transform="translate(512 0) scale(-1 1)"><path d="M180 160C146 146 104 176 98 222C94 258 124 266 142 242C158 220 160 188 180 160Z" fill="#ad9384" /></g><ellipse cx="256" cy="264" rx="50" ry="38" fill="#cbb3a3" stroke="none"/><ellipse cx="180" cy="272" rx="17" ry="10" fill="#f3b3a5" stroke="none"/><g transform="translate(512 0) scale(-1 1)"><ellipse cx="180" cy="272" rx="17" ry="10" fill="#f3b3a5" stroke="none"/></g><circle cx="200" cy="240" r="11" fill="#5f4c42" stroke="none"/><g transform="translate(512 0) scale(-1 1)"><circle cx="200" cy="240" r="11" fill="#5f4c42" stroke="none"/></g><ellipse cx="256" cy="253" rx="13" ry="9" fill="#5f4c42" stroke="none"/><path d="M243 281Q256 270 269 281" fill="none" stroke="#5f4c42" stroke-width="7"/><path d="M236 204Q256 216 276 204" fill="none" stroke="#cbb3a3" stroke-width="8"/></g>
+<!-- coins and paws -->
+<g transform="translate(140 384) rotate(-5) scale(0.875)"><circle cx="0" cy="0" r="56" fill="#fae6a6" /><path d="M19 -17C13 -30 -18 -30 -18 -15C-18 2 20 -4 20 15C20 31 -13 32 -20 18M0 -38V38" fill="none" /></g><ellipse cx="91" cy="384" rx="17" ry="14" fill="#f1e1c5" /><ellipse cx="189" cy="384" rx="17" ry="14" fill="#f1e1c5" /><g transform="translate(372 384) rotate(5) scale(0.875)"><circle cx="0" cy="0" r="56" fill="#fae6a6" /><path d="M-22 -32L0 -5L22 -32M0 -5V34M-20 1H20M-20 17H20" fill="none" /></g><ellipse cx="323" cy="384" rx="17" ry="14" fill="#fffaf0" /><ellipse cx="421" cy="384" rx="17" ry="14" fill="#fffaf0" />
+</g>
+</g>
 </svg>
