@@ -1,44 +1,48 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#7c74ff"/><stop offset="1" stop-color="#4338ca"/>
-    </linearGradient>
-    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#ffe48a"/><stop offset="1" stop-color="#ffc53d"/>
-    </linearGradient>
-    <linearGradient id="mint" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#b5f5dc"/><stop offset="1" stop-color="#5fdcb0"/>
-    </linearGradient>
-    <g id="face">
-      <circle cx="-40" cy="30" r="12" fill="#3b2a55"/><circle cx="40" cy="30" r="12" fill="#3b2a55"/>
-      <circle cx="-36" cy="26" r="4.5" fill="#fff"/><circle cx="44" cy="26" r="4.5" fill="#fff"/>
-      <ellipse cx="-62" cy="52" rx="15" ry="10" fill="#ff7f9f" opacity=".75"/>
-      <ellipse cx="62" cy="52" rx="15" ry="10" fill="#ff7f9f" opacity=".75"/>
-      <path d="M-17 42Q0 66 17 42" fill="none" stroke="#3b2a55" stroke-width="8" stroke-linecap="round"/>
-    </g>
+    <!-- slight wobble so the lines feel pencilled -->
+    <filter id="hand" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency=".018" numOctaves="2" seed="7"/>
+      <feDisplacementMap in="SourceGraphic" scale="11" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
   </defs>
   <!-- square on purpose: iOS rounds the corners itself -->
-  <rect width="512" height="512" fill="url(#bg)"/>
+  <rect width="512" height="512" fill="#f8efdc"/>
+  <g filter="url(#hand)" stroke="#86695a" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M-20 424H532V540H-20Z" fill="#ead9bd" stroke="none"/>
 
-  <!-- swap arrows -->
-  <g fill="none" stroke="#fff" stroke-width="24" stroke-linecap="round" stroke-linejoin="round">
-    <g id="arrow"><path d="M344 78Q424 84 432 158"/><path d="M398 134L433 168L464 131"/></g>
-    <use href="#arrow" transform="rotate(180 256 256)"/>
-  </g>
+    <!-- swap arrows -->
+    <g fill="none" stroke-width="12">
+      <path d="M196 88Q254 54 312 84M290 58L314 85L280 98"/>
+      <path d="M316 124Q258 156 200 128M222 154L198 127L232 114"/>
+    </g>
 
-  <!-- yen / yuan coin -->
-  <g transform="translate(336 334) rotate(7)">
-    <circle r="138" fill="#4a40d4"/>
-    <circle r="126" fill="#2fb98a"/><circle r="110" fill="url(#mint)"/>
-    <path transform="translate(10 4)" d="M-25 -80L0 -50L25 -80M0 -50V-6M-25 -43H25M-25 -24H25" fill="none" stroke="#12805c" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
-    <use href="#face"/>
-  </g>
+    <!-- mochi, holding yen / yuan -->
+    <path d="M294 440q4 22 26 20q20 0 20-20M384 440q2 20 24 20q22 0 24-22" fill="#cfdfbd"/>
+    <path d="M362 176C424 176 456 236 464 316C472 398 458 446 364 446C270 446 256 400 262 318C268 236 302 176 362 176Z" fill="#d9e6c8"/>
 
-  <!-- dollar coin -->
-  <g transform="translate(176 178) rotate(-7)">
-    <circle r="138" fill="#5d54e6"/>
-    <circle r="126" fill="#f59e1b"/><circle r="110" fill="url(#gold)"/>
-    <path d="M24 -66C18 -78 -24 -80 -24 -61C-24 -42 25 -50 25 -29C25 -10 -20 -11 -26 -25M0 -88V-2" fill="none" stroke="#b45f06" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
-    <use href="#face"/>
+    <!-- coin purse, holding dollar -->
+    <path d="M88 440q4 22 26 20q20 0 20-20M178 440q2 20 24 20q22 0 24-22" fill="#eab9ac"/>
+    <path d="M94 212C50 262 38 312 42 366C46 424 78 446 156 446C234 446 264 424 268 366C272 310 258 260 216 212Z" fill="#f4cfc4"/>
+    <path d="M88 218Q90 188 155 187Q220 188 222 218Q155 230 88 218Z" fill="#f0d48c"/>
+    <circle cx="140" cy="174" r="16" fill="#f0d48c"/><circle cx="171" cy="174" r="16" fill="#f0d48c"/>
+
+    <!-- faces -->
+    <g stroke="none">
+      <g fill="#f0a99c"><ellipse cx="88" cy="291" rx="15" ry="9"/><ellipse cx="222" cy="291" rx="15" ry="9"/></g>
+      <g fill="#edb8a4"><ellipse cx="302" cy="279" rx="15" ry="9"/><ellipse cx="430" cy="279" rx="15" ry="9"/></g>
+      <g fill="#5c463b"><circle cx="117" cy="272" r="9"/><circle cx="193" cy="272" r="9"/><circle cx="330" cy="260" r="9"/><circle cx="402" cy="260" r="9"/></g>
+    </g>
+    <path d="M147 280q8 8 16 0M358 268q8 8 16 0" fill="none" stroke="#5c463b" stroke-width="7"/>
+
+    <!-- coins -->
+    <circle cx="155" cy="366" r="54" fill="#fae6a6"/>
+    <path d="M174 349C168 336 137 336 137 351C137 368 175 362 175 381C175 397 142 398 135 384M155 328V404" fill="none" stroke-width="10"/>
+    <circle cx="366" cy="362" r="54" fill="#fffaf0"/>
+    <path d="M344 330L366 357L388 330M366 357V396M346 363H386M346 379H386" fill="none" stroke-width="10"/>
+
+    <!-- paws -->
+    <g fill="#f4cfc4"><ellipse cx="102" cy="372" rx="17" ry="14"/><ellipse cx="208" cy="372" rx="17" ry="14"/></g>
+    <g fill="#d9e6c8"><ellipse cx="313" cy="368" rx="17" ry="14"/><ellipse cx="419" cy="368" rx="17" ry="14"/></g>
   </g>
 </svg>
